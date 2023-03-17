@@ -1,6 +1,6 @@
 # Testing
 
-The mCRL2 toolset code base is tested using several different testing strategies. To run the tests we require `Python` version 3.6.0 to be installed. Furthermore, the python packages yaml and psutil need to be installed. These can be acquired using the Python package manager `pip` using the following commands. Furthermore, the variable `MCRL2_ENABLE_TESTS` must be enabled in the `CMake` configuration.
+The mCRL2 toolset code base is tested using several different testing strategies. To run the tests we require `Python` version 3.6.0 to be installed. Furthermore, the python packages yaml and psutil need to be installed. These can be acquired using the Python package manager `pip` using the following commands. Furthermore, the variable `MCRL2_ENABLE_TESTS` and `MCRL2_ENABLE_EXPERIMENTAL` must be enabled in the `CMake` configuration.
 
 ```
 pip install pyyaml psutil
@@ -38,15 +38,64 @@ In the testing code we can use the macro `BOOST_TEST(<predicate>, [modifiers])` 
 
 Note. In older tests we find macros such as `BOOST_CHECK_<type>` which are deprecated in favor of `BOOST_TEST` and should be replaced.
 
-For the library tests and examples we also have code coverage that is generated using `lcov` and can be found [here](https://mcrl2.org/web/coverage/).
+For the library tests and examples we also have code coverage that is generated using `lcov` whose results are hosted online [here](https://mcrl2.org/web/coverage/).
 
 ## Random and Regression Tests
 
-The random and regression tests are specified in our own python testing framework that executes tools with the specified commands and checks the results of their outputs. These are declared in the `tests/random` and `tests/regression` directories respectively.
+The random and regression tests are specified in our own python testing framework that executes tools with the specified commands and checks the results of their outputs. These are declared in the `tests/random` and `tests/regression` directories respectively. These tests are available in ctest under the `randomtest` and `regressiontest` labels, but can also be executed from the Python scripts directly.
 
-TODO
+These tests consist of two parts. First of all, a YAML specification defines in what order the tools are executed with their arguments and what the result should be. Second, the `tests/random/random_testing.py` or `tests/regression/regression_testing.py` contains setup code to declare the test itself. Let's consider a typical YAML specification that declares that we want to execute the tools `lps2lts` with and without threads and checks whether the resulting LTSs are indeed strongly bisimilar.
+
+```
+nodes:
+  l1:
+    type: mcrl2
+  l2:
+    type: lps
+  l3:
+    type: lts
+  l4:
+    type: lts
+
+tools:
+  t1:
+    input: [l1]
+    output: [l2]
+    args: [-n]
+    name: mcrl22lps
+  t2:
+    input: [l2]
+    output: [l3]
+    args: []
+    name: lps2lts
+  t3:
+    input: [l2]
+    output: [l4]
+    args: ['--threads=8']
+    name: lps2lts
+  t4:
+    input: [l3, l4]
+    output: []
+    args: ['-ebisim']
+    name: ltscompare 
+
+result: |
+  result = t4.value['result']
+```
+
+The YAML specification contains nodes and (hyper)-edges (called tools) between nodes, where a node has an identifier such as `l1` and the type of file that is produced or read; in this case mcrl2. This type can be one of `mcrl2`, `lps`, `lts`, `pbes` or `bes`. The tools then define transformation steps from one (or multiple) inputs to the resulting output. For example tool `t1` transforms an `mcrl2` type node `l1` into a an `lps` on node `l2` with the no clustering argument (`-n`). Finally we declare that the result (the standard output) of tool `t4` is the result of the test, so if it's `true` the test succeeds.
+
+Next, we have to add the test to the `available_tests` list in the `random_testing.py` file as follows.
+```
+available_tests = [
+<snip>
+    'lps2lts-parallel' : lambda name, settings: Lps2ltsParallelTest(name, settings),
+<snip>
+]
+```
+
+The Python class `Lps2ltsParallelTest` defines a test where the above specification is used as input for the tool setup, but we also have to generate a random mCRL2 specification as input for node `l1`. This is taken care of in the Python script, which generates the specification and writes it to `l1.mcrl2`.
 
 # Tool Tests
 
-TODO
-
+The tool tests are defined in a CMake build script called `build/cmake/GenerateToolTests.cmake`, which essentially creates build targets that call the tools with various possible input arguments on fixed inputs. They can be executed with ctest using the `tooltest` label.
