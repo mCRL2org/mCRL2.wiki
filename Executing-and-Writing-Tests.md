@@ -1,5 +1,3 @@
-# Testing
-
 The mCRL2 toolset code base is tested using several different testing strategies. To run the tests we require `Python` version 3.6.0 to be installed. Furthermore, the python packages yaml and psutil need to be installed. These can be acquired using the Python package manager `pip` using the following commands. Furthermore, the variable `MCRL2_ENABLE_TESTS` and `MCRL2_ENABLE_EXPERIMENTAL` must be enabled in the `CMake` configuration.
 
 ```
@@ -20,7 +18,7 @@ Furthermore, we can use `-j<number_of_threads>` to enable concurrency and pass `
  * randomtest |  Executing the tools with random inputs
  * regressiontest | Specific integration tests for resolved issues
 
-## Unit and Integration Tests
+# Unit and Integration Tests
 
 For writing the unit and integration tests of the code base we utilize the `Boost.Test` framework. The library tests are added in the `test` directory of each library. The library example tests are added in the `example` directory of each library. Each test is a single .cpp source file that contains the contains one or more functions that execute some behavior and check the results. The structure of the source file should be as follows:
 
@@ -40,7 +38,7 @@ Note. In older tests we find macros such as `BOOST_CHECK_<type>` which are depre
 
 For the library tests and examples we also have code coverage that is generated using `lcov` whose results are hosted online [here](https://mcrl2.org/web/coverage/).
 
-## Random and Regression Tests
+# Random and Regression Tests
 
 The random and regression tests are specified in our own python testing framework that executes tools with the specified commands and checks the results of their outputs. These are declared in the `tests/random` and `tests/regression` directories respectively. These tests are available in ctest under the `randomtest` and `regressiontest` labels, but can also be executed from the Python scripts directly.
 
@@ -96,6 +94,6 @@ available_tests = [
 
 The Python class `Lps2ltsParallelTest` defines a test where the above specification is used as input for the tool setup, but we also have to generate a random mCRL2 specification as input for node `l1`. This is taken care of in the Python script, which generates the specification and writes it to `l1.mcrl2`.
 
-## Tool Tests
+# Tool Tests
 
 The tool tests are defined in a CMake build script called `build/cmake/GenerateToolTests.cmake`, which essentially creates build targets that call the tools with various possible input arguments on fixed inputs. They can be executed with ctest using the `tooltest` label.
