@@ -96,6 +96,6 @@ available_tests = [
 
 The Python class `Lps2ltsParallelTest` defines a test where the above specification is used as input for the tool setup, but we also have to generate a random mCRL2 specification as input for node `l1`. This is taken care of in the Python script, which generates the specification and writes it to `l1.mcrl2`.
 
-# Tool Tests
+## Tool Tests
 
 The tool tests are defined in a CMake build script called `build/cmake/GenerateToolTests.cmake`, which essentially creates build targets that call the tools with various possible input arguments on fixed inputs. They can be executed with ctest using the `tooltest` label.
