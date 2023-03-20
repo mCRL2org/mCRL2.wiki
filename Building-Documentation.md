@@ -25,7 +25,7 @@ Note, installing `dparser` requires several system packages such as a valid C co
           -DPYTHON_EXECUTABLE=absolute/path/to/sphinx-venv/bin/python \
           path/to/mCRL2/src
 
-Finally, to build the documentation we also need the `doxygen` tool. 
+Finally, to build the documentation we also need the `doxygen` and `xsltproc` tools, which can be acquired using the system's package manager. 
 
 ## Building the documentation
 
