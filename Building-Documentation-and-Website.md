@@ -1,5 +1,3 @@
-# mCRL2 documentation/website
-
 We will assume that you build the documentation out of source, in the same
 directory where you configured mCRL2.
 
