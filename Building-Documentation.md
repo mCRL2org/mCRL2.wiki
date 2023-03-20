@@ -19,11 +19,13 @@ Install Sphinx (currently version 2.2.0) and other dependencies.
 
     $ pip install Sphinx wheel dparser
 
-Installing `dparser` requires several system packages such as a valid C compiler and `swig`. Furthermore, this installation only works on Linux and MacOS. Next, ensure that CMake uses the right Python binary.
+Note, installing `dparser` requires several system packages such as a valid C compiler and `swig`. Furthermore, this installation only works on Linux and MacOS. Next, ensure that CMake uses the right Python binary.
 
     $ cmake [other options] \
           -DPYTHON_EXECUTABLE=absolute/path/to/sphinx-venv/bin/python \
           path/to/mCRL2/src
+
+Finally, to build the documentation we also need the `doxygen` tool. 
 
 ## Building the documentation
 
